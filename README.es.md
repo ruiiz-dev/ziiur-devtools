@@ -32,7 +32,7 @@ Si necesitas protección frente a programas locales no confiables, no uses Ziiur
 
 ## Instalación
 
-Descarga `Ziiur-Setup-1.0.0.exe` desde [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) y ejecútalo. Windows mostrará "editor desconocido" porque el instalador aún no está firmado. Las actualizaciones son manuales.
+Descarga el instalador `Ziiur-Setup` más reciente desde [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) y ejecútalo. Windows mostrará "editor desconocido" porque el instalador aún no está firmado. Las actualizaciones son manuales.
 
 ## Desde el código
 

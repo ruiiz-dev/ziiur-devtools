@@ -1,6 +1,6 @@
 {
   "name": "ziiur-companion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Ziiur sleeps while Claude Code is idle and tells the owner what it is doing and what it needs. Local only. Based on claude-code-companion (MIT).",
   "main": "src/main.js",
@@ -35,7 +35,7 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.png",
-      "signAndEditExecutable": false
+      "signExecutable": false
     },
     "nsis": {
       "oneClick": true,

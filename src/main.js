@@ -14,9 +14,11 @@ const { createConnector } = require('./connect');
 const { createGrip } = require('./grip');
 const { tr, setLang, pickLang } = require('./i18n');
 const { createLog, describe } = require('./log');
+const { createStartup } = require('./startup');
 
 const PORT = 7777;
 const SIZE = { width: 340, height: 480 };
+const startup = createStartup({ app, path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] });
 
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
@@ -25,7 +27,7 @@ app.commandLine.appendSwitch('disable-component-update');
 if (process.argv.includes('--quitar-todo')) {
   const base = createConnector({ hookFile: path.join(__dirname, '..', 'hook', 'send.js'), dataDir: app.getPath('userData') });
   for (const agent of ['claude', 'codex']) base.set(agent, false);
-  app.setLoginItemSettings({ openAtLogin: false });
+  startup.set(false);
   const mine = app.getPath('userData');
   for (const name of ['ajustes.json', 'ajustes.json.tmp', 'registro.log', 'ziiur-hook.cmd']) { try { fs.rmSync(path.join(mine, name), { force: true }); } catch {} }
   try { fs.rmSync(mine, { recursive: true, force: true }); } catch {}
@@ -209,8 +211,6 @@ if (!app.requestSingleInstanceLock()) {
   // Hooks of Claude Code and Codex: connected or removed only when the owner says so.
   let connector;
   const AGENTS = [['claude', 'Claude Code'], ['codex', 'Codex']];
-  const startsWithWindows = () => app.getLoginItemSettings({ path: process.execPath, args: loginArgs() }).openAtLogin;
-  const loginArgs = () => (app.isPackaged ? [] : [app.getAppPath()]);
 
   function connectItems() {
     const status = connector.status();
@@ -261,13 +261,13 @@ if (!app.requestSingleInstanceLock()) {
       checkboxLabel: tr('welcome.start'),
     });
     if (response === 0) for (const [k] of pending) connector.set(k, true);
-    if (checkboxChecked) app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: loginArgs() });
+    if (checkboxChecked) startup.set(true);
     tray?.setContextMenu(buildMenu());
   }
 
   // Without this Ziiur does not come back after the PC restarts. Asked once, only when installed.
   async function offerStart() {
-    if (prefs.offeredStart || !app.isPackaged || startsWithWindows()) return;
+    if (prefs.offeredStart || !app.isPackaged || startup.isOn()) return;
     prefs = { ...prefs, offeredStart: true };
     settings.save(prefsFile(), prefs);
     const { response } = await dialog.showMessageBox({
@@ -277,7 +277,7 @@ if (!app.requestSingleInstanceLock()) {
       defaultId: 0,
       cancelId: 1,
     });
-    if (response === 0) app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: loginArgs() });
+    if (response === 0) startup.set(true);
     tray?.setContextMenu(buildMenu());
   }
 
@@ -311,7 +311,7 @@ if (!app.requestSingleInstanceLock()) {
       toggle(tr('menu.gravity'), 'gravity', () => { if (!prefs.gravity) stopFall(); }),
       { label: tr('menu.connections'), submenu: connectItems() },
       { label: 'Idioma / Language', submenu: languageItems() },
-      { label: tr('menu.start'), type: 'checkbox', checked: startsWithWindows(), click: (i) => { app.setLoginItemSettings({ openAtLogin: i.checked, path: process.execPath, args: loginArgs() }); } },
+      { label: tr('menu.start'), type: 'checkbox', checked: startup.isOn(), click: (i) => { startup.set(i.checked); } },
       { label: `Ziiur DevTools ${app.getVersion()}`, enabled: false },
       { label: tr('menu.hide'), click: () => (win.isVisible() ? win.hide() : win.showInactive()) },
       { label: tr('menu.corner'), click: () => { stopFall(); win.setBounds({ ...corner(), ...SIZE }); } },
@@ -324,6 +324,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     prefs = settings.load(prefsFile());
+    if (app.isPackaged) { try { startup.migrate(); } catch (e) { log.write('error', describe(e)); } }
     setLang(language());
     store.setHelpers(prefs.helpers);
     connector = createConnector({ hookFile: path.join(__dirname, '..', 'hook', 'send.js'), dataDir: app.getPath('userData') });
