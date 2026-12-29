@@ -2,6 +2,8 @@
 
 Copyright (c) 2026 Esteban Jiménez Ruiz. All rights reserved.
 
+Part of this artwork was created with the help of AI tools.
+
 The MIT license in `LICENSE` covers the source code. It does **not** cover the Ziiur character or its images:
 
 - everything in `assets/`

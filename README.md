@@ -32,7 +32,7 @@ If you need protection from untrusted local programs, do not use Ziiur DevTools 
 
 ## Installation
 
-Run `Ziiur-Setup-1.0.0.exe`. Windows will show "unknown publisher" because the installer is not signed yet. Updates are manual.
+Download `Ziiur-Setup-1.0.0.exe` from [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) and run it. Windows will show "unknown publisher" because the installer is not signed yet. Updates are manual.
 
 ## From the source code
 
