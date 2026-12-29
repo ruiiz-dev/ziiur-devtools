@@ -1,0 +1,182 @@
+:root { --ink: #111413; --paper: #f4f5f3; --muted: #a5aca8; --orange: #ff5a00; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+body { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px 10px; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+#bubble { max-width: 300px; margin: 0 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--ink); color: var(--paper); border: 1px solid #333a37; }
+#bubble strong, #bubble span, #bubble small { display: block; overflow-wrap: anywhere; }
+#bubble strong { font-size: 15px; }
+#bubble span { font-size: 13px; }
+#bubble small { margin-top: 2px; font-size: 11px; color: var(--muted); }
+#bubble :empty { display: none !important; }
+#task { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bubble #say { margin-top: 6px; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+#others { margin-top: 6px; padding: 5px 0 0; list-style: none; border-top: 1px solid #333a37; font-size: 11px; color: var(--muted); }
+#others li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.discreet #task, .discreet #bubble #say, .discreet #others { display: none; }
+
+#ziiur { position: relative; cursor: grab; }
+#char { display: block; height: 180px; width: auto; animation: float 4s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px #f4f5f3); }
+
+/* asleep: small, dim, breathing slowly, no bubble */
+.sleep #bubble { display: none; }
+.sleep #char { height: 110px; opacity: 0.6; filter: grayscale(0.8) drop-shadow(0 0 1px #f4f5f3); animation: doze 5s ease-in-out infinite; rotate: -6deg; }
+#zzz { display: none; position: absolute; right: -2px; top: -22px; color: var(--paper); text-shadow: 0 0 3px #000; font-weight: 700; }
+.sleep #zzz { display: block; }
+#zzz i { display: inline-block; font-style: normal; animation: z 3s ease-in-out infinite; }
+#zzz i:nth-child(1) { font-size: 11px; }
+#zzz i:nth-child(2) { font-size: 15px; animation-delay: 0.5s; }
+#zzz i:nth-child(3) { font-size: 19px; animation-delay: 1s; }
+
+.thinking #char { animation: tilt 2.8s ease-in-out infinite; }
+.working #char { animation: busy 1.4s ease-in-out infinite; }
+
+/* moving layers built by rig.js */
+#char { overflow: visible; }
+.tail { animation: wag 3.2s ease-in-out infinite; }
+.working .tail { animation-duration: 1.4s; }
+.sleep .tail { animation-duration: 6s; }
+.needs-you .tail { animation-duration: .8s; }
+.done .tail { animation-duration: .6s; }
+.hand-a { animation: type-a .34s ease-in-out infinite; }
+.hand-b { animation: type-b .26s ease-in-out infinite; }
+.chin { animation: stroke 1.8s ease-in-out infinite; }
+.point { animation: beckon .9s ease-in-out infinite; }
+.fist-a { animation: pump-a .5s ease-in-out infinite; }
+.fist-b { animation: pump-b .5s ease-in-out infinite; }
+.lid { transform: scaleY(0); animation: blink 4.3s linear infinite; }
+.sleep .lid { transform: scaleY(1); animation: none; }
+.key { fill: #fff; opacity: 0; animation: press .7s steps(1) infinite; }
+.code { fill: var(--paper); stroke: var(--ink); stroke-width: 5px; paint-order: stroke; font: 700 26px Consolas, monospace; opacity: 0; animation: rise 2.2s ease-out infinite; }
+.thought { fill: var(--paper); stroke: var(--ink); stroke-width: 3px; opacity: 0; animation: think 1.8s ease-in-out infinite; }
+
+/* drawn typing frames replace the rig while editing, running or doing general work */
+.sprite { display: none; }
+.sprited:is([data-act=""], [data-act="edit"], [data-act="other"], [data-act="run"]) .sprite { display: inline; }
+.sprited:is([data-act=""], [data-act="edit"], [data-act="other"], [data-act="run"]) :is(.rig, .key) { display: none; }
+/* two rounds of the eight frames; frame 7 is a blink, so the first round shows 3 instead */
+.sprite image { animation: frames 2.24s step-end infinite; }
+@keyframes frames {
+  0%, 50% { transform: translate(0, 0); }
+  6.25%, 56.25% { transform: translate(-384px, 0); }
+  12.5%, 37.5%, 62.5% { transform: translate(-768px, 0); }
+  18.75%, 68.75% { transform: translate(-1152px, 0); }
+  25%, 75% { transform: translate(0, -512px); }
+  31.25%, 81.25% { transform: translate(-384px, -512px); }
+  87.5% { transform: translate(-768px, -512px); }
+  43.75%, 93.75%, 100% { transform: translate(-1152px, -512px); }
+}
+
+/* what kind of work: one prop at a time, and the hands follow */
+.prop { display: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+[data-act="read"] .lens, [data-act="run"] .term, [data-act="web"] .globe, [data-act="helper"] .helper, [data-act="fail"] .fail { display: inline; }
+.lens { animation: scan 2.4s ease-in-out infinite; }
+.term, .globe, .helper { animation: bob 2s ease-in-out infinite; }
+.cursor { animation: press .9s steps(1) infinite; }
+.gear { font-size: 90px; fill: var(--paper); stroke: var(--ink); stroke-width: 5px; paint-order: stroke; transform-box: fill-box; transform-origin: 50% 50%; animation: spin 3s linear infinite; }
+.fail { animation: drip 1.1s ease-in infinite; }
+[data-act="run"] .code, [data-act="read"] .code, [data-act="web"] .code, [data-act="helper"] .code, [data-act="fail"] .code,
+[data-act="read"] .key, [data-act="web"] .key, [data-act="helper"] .key, [data-act="fail"] .key { display: none; }
+[data-act="read"] .hand-a, [data-act="web"] .hand-a, [data-act="helper"] .hand-a { animation-duration: 1.8s; }
+[data-act="read"] .hand-b, [data-act="web"] .hand-b, [data-act="helper"] .hand-b { animation-duration: 2.3s; }
+[data-act="fail"] .hand-a, [data-act="fail"] .hand-b { animation: none; }
+@keyframes scan { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-26px, 12px); } 65% { transform: translate(10px, -14px); } }
+@keyframes bob { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-7px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drip { 0% { opacity: 0; transform: translateY(-8px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
+
+/* one row per other console: a dot for its state, what it does and for how long */
+#others li { display: flex; align-items: center; gap: 5px; }
+#others li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #5dff9b; }
+#others li.thinking::before { background: #8fd0ff; }
+#others li.done::before { background: var(--muted); }
+#others li.needs-you::before { background: var(--orange); }
+.needs-you #others li::before { background: var(--ink); }
+#bubble #others li span { font-size: 11px; white-space: nowrap; }
+#bubble #others li span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.can-see #bubble, .can-see #ziiur { cursor: pointer; }
+.can-see #bubble::after { content: attr(data-hint); display: block; margin-top: 6px; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+
+/* the list of consoles */
+.panel-open #bubble { display: none; }
+#panel { width: 300px; margin: 0 0 6px; padding: 8px; border-radius: 12px; background: var(--ink); color: var(--paper); border: 1px solid #333a37; }
+#panel[hidden], #open-panel[hidden] { display: none; }
+#panel header { display: flex; align-items: center; gap: 4px; padding-bottom: 4px; font-size: 12px; }
+#panel .tab { padding: 3px 8px; background: none; border: 0; border-radius: 6px; color: var(--muted); font-weight: 700; }
+#panel .tab[aria-pressed="true"] { background: #2a312e; color: var(--paper); }
+#panel footer { display: none; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 4px 0; font-size: 10px; color: var(--muted); }
+#panel.show-news footer { display: flex; }
+#news-clear { padding: 2px 8px; background: none; border: 1px solid #59615d; border-radius: 6px; white-space: nowrap; }
+#panel button { font: inherit; color: inherit; cursor: pointer; }
+#panel-close { margin-left: auto; background: none; border: 0; font-size: 18px; line-height: 1; padding: 0 4px; }
+#panel-list { max-height: 230px; overflow-y: auto; padding: 0; list-style: none; }
+#panel-list .empty { padding: 4px; font-size: 12px; color: var(--muted); }
+#panel .row { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; width: 100%; margin-top: 4px; padding: 6px 8px; text-align: left; background: #1d2220; border: 0; border-left: 3px solid #5dff9b; border-radius: 6px; }
+#panel .row:hover:enabled { background: #2a312e; }
+#panel .row:disabled { cursor: default; }
+#panel .row.thinking { border-left-color: #8fd0ff; }
+#panel .row.news-ask { border-left-color: var(--orange); }
+#panel .row.news-done { border-left-color: var(--paper); }
+#panel .row.news-fail { border-left-color: #ff6b6b; }
+#panel .row.news-preview { border-left-color: #8fd0ff; }
+#panel .row.done { border-left-color: var(--paper); }
+#panel .row.helper { margin-left: 14px; width: calc(100% - 14px); border-left-color: #8fd0ff; }
+#panel .row.helper.ended { opacity: .6; }
+#panel .row:is(.quiet, .idle) { border-left-color: #59615d; }
+#panel .row.needs-you { background: var(--orange); border-left-color: var(--orange); color: var(--ink); }
+.row span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-name { font-size: 12px; font-weight: 700; }
+.row-state { font-size: 11px; }
+.row-detail { grid-column: 1 / -1; font-size: 11px; opacity: .75; }
+.discreet .row-detail { display: none; }
+#open-panel { position: absolute; left: -14px; bottom: 4px; padding: 3px 8px; border-radius: 10px; background: var(--ink); color: var(--paper); border: 1px solid #59615d; font: 700 11px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+#open-panel.missed { background: #8fd0ff; border-color: #8fd0ff; color: var(--ink); }
+#open-panel.waiting { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+/* ticker.js moves these loops at a low frame rate */
+#char, #char *, #zzz i { animation-play-state: paused !important; }
+
+/* focus mode: still and silent until a console needs the owner */
+.focus body:not(.needs-you) #bubble { display: none; }
+.focus body:not(.needs-you) :is(#char, #char *, #zzz i) { animation: none !important; }
+
+/* the one orange focus: Ziiur needs the owner */
+.can-go #bubble { cursor: pointer; }
+.can-go #bubble::after { content: attr(data-hint); display: block; margin-top: 6px; font-size: 11px; font-weight: 700; }
+.can-go #ziiur { cursor: pointer; }
+.needs-you #bubble { background: var(--orange); color: var(--ink); border-color: var(--orange); }
+.needs-you #bubble small, .needs-you #others { color: var(--ink); }
+.needs-you #others { border-color: var(--ink); }
+.needs-you #char { animation: hop 0.9s cubic-bezier(.3, .7, .4, 1) infinite; }
+
+@keyframes float { 0%, 100% { transform: translateY(2px) scale(1.015, .985); } 50% { transform: translateY(-7px) scale(.99, 1.012); } }
+@keyframes doze { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, .94); } }
+@keyframes tilt { 0%, 100% { transform: rotate(-4deg) translateY(1px); } 45% { transform: rotate(3deg) translateY(-4px); } 60% { transform: rotate(3deg) translateY(-2px); } }
+@keyframes hop { 0%, 100% { transform: scale(1.08, .9); } 15% { transform: scale(.94, 1.08); } 40% { transform: translateY(-18px) rotate(-3deg); } 65% { transform: scale(1.07, .93); } 80% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes busy { 0%, 100% { transform: translateY(1px) scale(1.006, .994); } 50% { transform: translateY(-2px); } }
+@keyframes wag { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes type-a { 0%, 100% { transform: translateY(-4px) rotate(-9deg); } 50% { transform: translateY(2px) rotate(3deg); } }
+@keyframes type-b { 0%, 100% { transform: translateY(2px) rotate(4deg); } 50% { transform: translateY(-5px) rotate(-10deg); } }
+@keyframes stroke { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 50% { transform: rotate(2deg); } 75% { transform: rotate(-3deg); } }
+@keyframes beckon { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 60% { transform: rotate(4deg); } }
+@keyframes pump-a { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-11deg); } }
+@keyframes pump-b { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(11deg); } }
+@keyframes blink { 0%, 93%, 99%, 100% { transform: scaleY(0); } 95%, 97% { transform: scaleY(1); } }
+@keyframes press { 0% { opacity: .9; } 25%, 100% { opacity: 0; } }
+@keyframes rise { 0% { opacity: 0; transform: translateY(15px); } 20% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(-85px); } }
+@keyframes think { 0%, 100% { opacity: 0; transform: scale(.5); } 40%, 75% { opacity: 1; transform: scale(1); } }
+@keyframes z {0% { opacity: 0; transform: translateY(6px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* each layer moves on its own: idle on the image, cursor lean and one-off reactions on its wrappers */
+#lean, #react { transform-origin: 50% 100%; }
+#lean { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+#ziiur:active { cursor: grabbing; }
+#fx { position: absolute; inset: 0; pointer-events: none; }
+#fx span { position: absolute; top: 30%; font-size: 18px; font-weight: 700; color: var(--paper); text-shadow: 0 0 3px #000; }
+.needs-you #fx span { color: var(--orange); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

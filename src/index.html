@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file:; style-src 'self'; script-src 'self'; connect-src 'none'">
+  <title>Ziiur DevTools</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="sleep">
+  <div id="bubble" class="hit" role="status">
+    <strong id="title"></strong>
+    <span id="line"></span>
+    <small id="project"></small>
+    <small id="task"></small>
+    <p id="say"></p>
+    <ul id="others"></ul>
+  </div>
+  <section id="panel" class="hit" hidden>
+    <header>
+      <button id="tab-consoles" class="tab" type="button"></button>
+      <button id="tab-news" class="tab" type="button"></button>
+      <button id="panel-close" type="button">×</button>
+    </header>
+    <ul id="panel-list"></ul>
+    <footer><span id="panel-memory"></span><button id="news-clear" type="button"></button></footer>
+  </section>
+  <div id="ziiur" class="hit">
+    <div id="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+    <div id="lean"><div id="react">
+      <svg id="char" role="img" aria-label="Ziiur"></svg>
+    </div></div>
+    <div id="fx" aria-hidden="true"></div>
+    <button id="open-panel" type="button" hidden></button>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="rig.js"></script>
+  <script src="renderer.js"></script>
+  <script src="ticker.js"></script>
+</body>
+</html>

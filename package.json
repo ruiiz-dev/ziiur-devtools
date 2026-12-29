@@ -1,0 +1,50 @@
+{
+  "name": "ziiur-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ziiur sleeps while Claude Code is idle and tells the owner what it is doing and what it needs. Local only. Based on claude-code-companion (MIT).",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT",
+  "author": "Ziiur",
+  "build": {
+    "appId": "app.ziiur.companion",
+    "productName": "Ziiur",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "hook/**",
+      "scripts/**",
+      "assets/**",
+      "package.json",
+      "LICENSE",
+      "LICENSE-ARTWORK.md"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh",
+      "artifactName": "Ziiur-Setup-${version}.exe"
+    }
+  }
+}

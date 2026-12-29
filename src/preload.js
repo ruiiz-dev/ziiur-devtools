@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('companion', {
+  onDisplay: (cb) => ipcRenderer.on('display', (_e, d) => cb(d)),
+  onLanguage: (cb) => ipcRenderer.on('language', (_e, lang) => cb(lang)),
+  onMute: (cb) => ipcRenderer.on('mute', (_e, m) => cb(m)),
+  onFocusMode: (cb) => ipcRenderer.on('focus-mode', (_e, on) => cb(on)),
+  onDetails: (cb) => ipcRenderer.on('details', (_e, on) => cb(on)),
+  onLanded: (cb) => ipcRenderer.on('landed', (_e, speed) => cb(speed)),
+  grab: () => ipcRenderer.send('grab'),
+  onReset: (cb) => ipcRenderer.on('reset', () => cb()),
+  go: () => ipcRenderer.send('go'),
+  goTo: (id) => ipcRenderer.send('goto', String(id)),
+  onConsoles: (cb) => ipcRenderer.on('consoles', (_e, list) => cb(list)),
+  onOpenPanel: (cb) => ipcRenderer.on('open-panel', (_e, view) => cb(view)),
+  onNews: (cb) => ipcRenderer.on('news', (_e, data) => cb(data)),
+  openNews: (id) => ipcRenderer.send('news-open', Number(id)),
+  readNews: () => ipcRenderer.send('news-read'),
+  clearNews: () => ipcRenderer.send('news-clear'),
+  see: () => ipcRenderer.send('see'),
+  onWent: (cb) => ipcRenderer.on('went', (_e, result) => cb(result)),
+  drop: () => ipcRenderer.send('drop'),
+  setInteractive: (on) => ipcRenderer.send('interactive', !!on),
+  openMenu: () => ipcRenderer.send('menu'),
+  move: (dx, dy) => ipcRenderer.send('move', Number(dx) || 0, Number(dy) || 0),
+});
