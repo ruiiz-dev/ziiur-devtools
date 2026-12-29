@@ -1,10 +1,29 @@
-# Ziiur DevTools
+<p align="center"><img src="docs/icon.svg" width="112" alt="Ziiur DevTools icon"></p>
+<h1 align="center">Ziiur DevTools</h1>
+<p align="center"><b>Know when Claude Code or Codex need you, without watching the console.</b></p>
+<p align="center"><a href="https://github.com/ruiiz-dev/ziiur-devtools/releases">Download for Windows</a> · <a href="README.es.md">Español</a></p>
 
-[Español](README.es.md)
-
-Ziiur is a blue desktop whale for Windows that tells you when Claude Code or Codex need you: a permission, a question or a finished task. Everything happens on your PC.
+Ziiur is a blue whale that lives in the corner of your desktop. It tells you when Claude Code or Codex ask for permission, have a question or finish a task. Everything happens on your PC.
 
 ![Ziiur asking for a permission, finishing a task and listing consoles](docs/screenshot.png)
+
+## What it does
+
+- **Alerts you** when a console needs a permission or an answer, and when it finishes.
+- **Takes you there:** click the alert to go to the console that is waiting.
+- **Shows all your consoles** in one list, with what each one is doing.
+- **Keeps what you missed** while you were away.
+- **Focus mode** for when you only want to know that you are needed.
+
+## Installation
+
+You need 64-bit Windows 10 or 11 (tested on Windows 11), and Claude Code or Codex.
+
+1. Download the latest `Ziiur-Setup` installer from [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) and run it.
+2. Windows will show "unknown publisher" because the installer is not signed yet. To continue, choose **More info** and **Run anyway**.
+3. When Ziiur asks, choose to connect it to Claude Code or Codex. You can change this later in the menu (Connections).
+
+This is a test version. Updates are manual: run the new installer and your settings are kept. To remove it, uninstall it from Windows Settings.
 
 ## How it works
 
@@ -29,10 +48,6 @@ Ziiur DevTools only listens on your own computer (`127.0.0.1`) and rejects reque
 2. **The hook does not check who holds port 7777.** If another program takes it before Ziiur DevTools, it will receive the events. It will only see what the hook already filters: short text without code or files.
 
 If you need protection from untrusted local programs, do not use Ziiur DevTools on that computer.
-
-## Installation
-
-Download the latest `Ziiur-Setup` installer from [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) and run it. Windows will show "unknown publisher" because the installer is not signed yet. Updates are manual.
 
 ## From the source code
 

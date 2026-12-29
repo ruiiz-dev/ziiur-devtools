@@ -1,10 +1,29 @@
-# Ziiur DevTools
+<p align="center"><img src="docs/icon.svg" width="112" alt="Icono de Ziiur DevTools"></p>
+<h1 align="center">Ziiur DevTools</h1>
+<p align="center"><b>Entérate cuando Claude Code o Codex te necesitan, sin vigilar la consola.</b></p>
+<p align="center"><a href="https://github.com/ruiiz-dev/ziiur-devtools/releases">Descargar para Windows</a> · <a href="README.md">English</a></p>
 
-[English](README.md)
-
-Ziiur es una ballena azul de escritorio que te avisa cuando Claude Code o Codex te necesitan (permiso, pregunta o tarea terminada). Todo ocurre en tu PC.
+Ziiur es una ballena azul que vive en la esquina de tu escritorio. Te avisa cuando Claude Code o Codex piden permiso, tienen una pregunta o terminan una tarea. Todo ocurre en tu PC.
 
 ![Ziiur pidiendo un permiso, terminando una tarea y mostrando las consolas](docs/screenshot.png)
+
+## Qué hace
+
+- **Te avisa** cuando una consola necesita un permiso o una respuesta, y cuando termina.
+- **Te lleva allí:** haz clic en el aviso para ir a la consola que espera.
+- **Muestra todas tus consolas** en una lista, con lo que hace cada una.
+- **Guarda lo que te perdiste** mientras no estabas.
+- **Modo concentración** para cuando solo quieres saber que te necesitan.
+
+## Instalación
+
+Necesitas Windows 10 u 11 de 64 bits (probado en Windows 11) y Claude Code o Codex.
+
+1. Descarga el instalador `Ziiur-Setup` más reciente desde [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) y ejecútalo.
+2. Windows mostrará "editor desconocido" porque el instalador aún no está firmado. Para seguir, elige **Más información** y **Ejecutar de todas formas**.
+3. Cuando Ziiur lo pregunte, elige conectarlo con Claude Code o Codex. Puedes cambiarlo después en el menú (Conexiones).
+
+Es una versión de prueba. Las actualizaciones son manuales: ejecuta el instalador nuevo y se conservan tus ajustes. Para quitarlo, desinstálalo desde la Configuración de Windows.
 
 ## Cómo funciona
 
@@ -29,10 +48,6 @@ Ziiur DevTools escucha solo en el propio equipo (`127.0.0.1`) y rechaza peticion
 2. **El hook no comprueba quién ocupa el puerto 7777.** Si otro programa lo toma antes que Ziiur DevTools, recibirá los eventos. Solo verá lo que el hook ya filtra: texto corto sin código ni archivos.
 
 Si necesitas protección frente a programas locales no confiables, no uses Ziiur DevTools en ese equipo.
-
-## Instalación
-
-Descarga el instalador `Ziiur-Setup` más reciente desde [Releases](https://github.com/ruiiz-dev/ziiur-devtools/releases) y ejecútalo. Windows mostrará "editor desconocido" porque el instalador aún no está firmado. Las actualizaciones son manuales.
 
 ## Desde el código
 

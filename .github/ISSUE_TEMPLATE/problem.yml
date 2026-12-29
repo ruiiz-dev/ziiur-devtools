@@ -1,0 +1,39 @@
+name: Problem / Problema
+description: Something does not work. / Algo no funciona.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste keys, tokens or your settings.json. / Nunca pegues claves, tokens ni tu settings.json.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / ¿Qué pasó y qué esperabas?
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When does it happen? / ¿Cuándo ocurre?
+      description: Always, sometimes, or after something specific. / Siempre, a veces o después de algo concreto.
+  - type: input
+    id: versions
+    attributes:
+      label: Windows and Ziiur version / Versión de Windows y de Ziiur
+      placeholder: Windows 11, Ziiur 1.0.2
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: What do you use? / ¿Qué usas?
+      options:
+        - Claude Code
+        - Codex
+        - Both / Ambos
+  - type: textarea
+    id: log
+    attributes:
+      label: Last lines of the log / Últimas líneas del registro
+      description: 'If it closed or froze: %APPDATA%\ziiur-companion\registro.log. Read it before sharing it. / Si se cerró o se congeló. Léelo antes de compartirlo.'
+      render: text
