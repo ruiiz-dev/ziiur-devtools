@@ -3,7 +3,7 @@
 // to open it when the owner clicks (see winhelper.ps1 for how it picks a tab). No window watching. Adapted from claude-code-companion (MIT).
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, Tray, Menu, nativeImage, screen, session, ipcMain, powerMonitor, shell, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, session, ipcMain, powerMonitor, shell, dialog } = require('electron');
 const { createStore } = require('./state');
 const { startServer } = require('./server');
 const physics = require('./physics');
@@ -455,7 +455,7 @@ if (!app.requestSingleInstanceLock()) {
     win.loadFile(path.join(__dirname, 'index.html'));
     win.once('ready-to-show', () => win.showInactive());
 
-    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'done.png')).resize({ height: 16 }));
+    tray = new Tray(path.join(__dirname, '..', 'assets', 'icon.ico'));
     tray.setToolTip('Ziiur DevTools');
     tray.setContextMenu(buildMenu());
     setTimeout(() => welcome().then(offerStart).catch(() => {}), 4000);
