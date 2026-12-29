@@ -34,6 +34,7 @@ The app speaks English and Spanish. It follows the language of Windows, and you 
 ## Privacy
 
 - No telemetry, no accounts and no automatic updates. The panel has no network permission.
+- The new version notice is off by default. If you turn it on in the menu, Ziiur asks GitHub once a day for the list of versions. It sends nothing about you or your consoles, though GitHub sees your IP address, as on any visit. It never downloads or installs anything.
 - In `%APPDATA%\ziiur-companion` it only saves its settings (`ajustes.json`) and a technical log of starts, exits and freezes (`registro.log`), with nothing from your consoles.
 - It does not read your files or your keys, and it does not show the content of your conversations. From the text the hook sends it only keeps one short line, without code, and hides what looks like a secret (API keys, tokens, passwords, JWTs, addresses with a user and password, private keys). That filter lowers the risk but is not perfect.
 - It does not capture the screen. It only checks which window holds the console that reported, so it can take you there.

@@ -34,6 +34,7 @@ La app habla español e inglés: sigue el idioma de Windows y se puede cambiar e
 ## Privacidad
 
 - Sin telemetría, sin cuentas y sin actualizaciones automáticas. El panel no tiene permiso de red.
+- El aviso de versiones nuevas viene apagado. Si lo activas en el menú, Ziiur consulta en GitHub la lista de versiones una vez al día. No envía nada sobre ti ni tus consolas, aunque GitHub ve tu dirección IP, como en cualquier visita. Nunca descarga ni instala nada.
 - Solo guarda en `%APPDATA%\ziiur-companion` sus ajustes (`ajustes.json`) y un registro técnico de inicios, cierres y bloqueos (`registro.log`), sin contenido de tus consolas.
 - No lee tus archivos ni tus claves, y no muestra el contenido de tus conversaciones. Del texto que envía el hook solo conserva una línea corta, sin código, y oculta lo que parece una clave (llaves de API, tokens, contraseñas, JWT, direcciones con usuario y clave, llaves privadas). Ese filtro reduce el riesgo pero no es perfecto.
 - No captura la pantalla. Solo consulta qué ventana contiene la consola que avisó, para poder llevarte a ella.

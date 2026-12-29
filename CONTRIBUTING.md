@@ -24,7 +24,7 @@ npm start
 ```
 
 - Every visible text goes in `src/i18n.js`, in both languages. A test checks it.
-- Nothing may leave the computer: no telemetry, no network calls from the app.
+- Nothing may leave the computer: no telemetry and no network calls, except the optional new version notice in `src/updates.js`.
 - Add a test for what you fix.
 
 Code contributions are under the MIT license. The character's images are not: see `LICENSE-ARTWORK.md`.

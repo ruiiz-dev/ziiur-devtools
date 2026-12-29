@@ -1,5 +1,5 @@
 // A small always-on-top window in the corner, a tray icon and the local event server.
-// No screen capture, no internet. It only looks up which window holds a console that reports in,
+// No screen capture. No internet, except the new version notice if the owner turns it on (updates.js). It only looks up which window holds a console that reports in,
 // to open it when the owner clicks (see winhelper.ps1 for how it picks a tab). No window watching. Adapted from claude-code-companion (MIT).
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +15,7 @@ const { createGrip } = require('./grip');
 const { tr, setLang, pickLang } = require('./i18n');
 const { createLog, describe } = require('./log');
 const { createStartup } = require('./startup');
+const { createUpdates, pageOf } = require('./updates');
 
 const PORT = 7777;
 const SIZE = { width: 340, height: 480 };
@@ -300,8 +301,38 @@ if (!app.requestSingleInstanceLock()) {
     }));
   }
 
+  // Said once per version, and never over focus mode; the menu keeps it at hand.
+  const updates = createUpdates({
+    current: app.getVersion(),
+    enabled: () => prefs.updates,
+    onFound: (version) => {
+      tray?.setContextMenu(buildMenu());
+      if (prefs.toldVersion === version || prefs.focus) return;
+      prefs = { ...prefs, toldVersion: version };
+      settings.save(prefsFile(), prefs);
+      balloon(tr('updates.title', version), tr('updates.detail'), version);
+    },
+  });
+  let balloonVersion = ''; // what a click on the latest notice opens
+  function balloon(title, content, version = '') {
+    balloonVersion = version;
+    tray?.displayBalloon({ title, content, iconType: 'info', noSound: prefs.muted, respectQuietTime: true });
+  }
+  const openVersion = (version) => { const page = pageOf(version); if (page) shell.openExternal(page).catch(() => {}); };
+
+  // Turned on by hand: it answers right away, also when there is nothing new.
+  async function updatesSwitched() {
+    if (!prefs.updates) return;
+    prefs = { ...prefs, toldVersion: '' };
+    const version = await updates.check();
+    if (version || !prefs.updates) return;
+    balloon('Ziiur DevTools', version === null ? tr('updates.failed') : tr('updates.none'));
+  }
+
   function buildMenu() {
+    const version = updates.found();
     return Menu.buildFromTemplate([
+      ...(version ? [{ label: tr('updates.get', version), click: () => openVersion(version) }, { type: 'separator' }] : []),
       { label: tr('panel.name'), click: () => win.webContents.send('open-panel', 'consoles') },
       { label: tr('panel.news'), click: () => win.webContents.send('open-panel', 'news') },
       toggle(tr('menu.focus'), 'focus', () => { win.webContents.send('focus-mode', prefs.focus); send(store.display()); }),
@@ -312,6 +343,7 @@ if (!app.requestSingleInstanceLock()) {
       { label: tr('menu.connections'), submenu: connectItems() },
       { label: 'Idioma / Language', submenu: languageItems() },
       { label: tr('menu.start'), type: 'checkbox', checked: startup.isOn(), click: (i) => { startup.set(i.checked); } },
+      toggle(tr('menu.updates'), 'updates', updatesSwitched),
       { label: `Ziiur DevTools ${app.getVersion()}`, enabled: false },
       { label: tr('menu.hide'), click: () => (win.isVisible() ? win.hide() : win.showInactive()) },
       { label: tr('menu.corner'), click: () => { stopFall(); win.setBounds({ ...corner(), ...SIZE }); } },
@@ -458,6 +490,9 @@ if (!app.requestSingleInstanceLock()) {
     tray = new Tray(path.join(__dirname, '..', 'assets', 'icon.ico'));
     tray.setToolTip('Ziiur DevTools');
     tray.setContextMenu(buildMenu());
+    tray.on('balloon-click', () => openVersion(balloonVersion));
+    setTimeout(() => updates.tick(), 60 * 1000);
+    setInterval(() => updates.tick(), 60 * 60 * 1000);
     setTimeout(() => welcome().then(offerStart).catch(() => {}), 4000);
 
     windows = createWindows();

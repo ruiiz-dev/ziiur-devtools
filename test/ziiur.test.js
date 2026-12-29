@@ -403,7 +403,7 @@ test('remembers only the menu switches, and survives a damaged file', () => {
   const file = path.join(dir, 'ajustes.json');
   assert.deepEqual(settings.load(file), settings.DEFAULTS);
   assert.equal(settings.save(file, { ...settings.DEFAULTS, focus: true, muted: true, task: 'secreto' }), true);
-  assert.deepEqual(settings.load(file), { muted: true, details: true, gravity: true, focus: true, welcomed: false, offeredStart: false, helpers: false, language: 'auto' });
+  assert.deepEqual(settings.load(file), { muted: true, details: true, gravity: true, focus: true, welcomed: false, offeredStart: false, helpers: false, updates: false, toldVersion: '', language: 'auto' });
   assert.ok(!fs.readFileSync(file, 'utf8').includes('secreto'));
   fs.writeFileSync(file, '{"muted":"si","gravity":false');
   assert.deepEqual(settings.load(file), settings.DEFAULTS);
