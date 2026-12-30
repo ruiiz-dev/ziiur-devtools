@@ -59,6 +59,7 @@
     'otherConsole': ['Otra consola', 'Another console'],
     'hint.go': ['Clic para ir a la consola →', 'Click to go to the console →'],
     'hint.see': ['Hay una preview: {0} · clic para revisar →', 'Preview ready: {0} · click to review →'],
+    'hint.seeAny': ['Hay una preview · clic para revisar →', 'Preview ready · click to review →'],
     'ziiur.tip': ['Arrastra para moverme. Clic derecho: opciones.', 'Drag to move me. Right click: options.'],
 
     // the panel

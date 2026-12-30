@@ -137,13 +137,15 @@ function createStore() {
     openCalls.set(id, list.slice(-OPEN_MAX));
   }
 
-  // The reason shown with a permission notice only when it is certain to be for that request: an
-  // unfinished call of the same tool, of the same agent when the notice says which, and the only one.
+  // The reason shown with a permission notice only when it is certain: the notice and an unfinished call
+  // share the same tool_use_id. Counting, order or «the only one open» prove nothing (another order can
+  // have ended, been forgotten with the console's prompt, or not started yet), so without the id there
+  // is no reason: the notice says the tool and nothing more.
   function reasonFor(id, evt, tool) {
-    const found = (openCalls.get(id) || []).filter((c) => c.tool === tool
-      && (!evt.agent_id || c.agent === String(evt.agent_id))
-      && (!evt.tool_use_id || !c.id || c.id === String(evt.tool_use_id)));
-    return found.length === 1 ? found[0].detail : '';
+    const wanted = String(evt.tool_use_id || '');
+    if (!wanted) return '';
+    const found = (openCalls.get(id) || []).find((c) => c.id === wanted && c.tool === tool);
+    return found ? found.detail : '';
   }
   const failing = new Map(); // session id -> its entry for failures in this request
   // Sub-agents, only while the owner wants to see them. Memory only, never the request they got.

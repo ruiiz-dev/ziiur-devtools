@@ -173,12 +173,31 @@ function paintLine() {
   $('went').textContent = wentLine;
 }
 
+// Everything in the bubble that came from the conversation or an order. With «Show console details»
+// off none of it is written to the page at all (not just hidden), so nothing can be read or announced.
+function paintDetails() {
+  const d = shown;
+  $('bubble').dataset.hint = d.canGo ? tr('hint.go') : d.canSee ? (details ? tr('hint.see', d.preview) : tr('hint.seeAny')) : '';
+  $('task').textContent = details && d.task ? tr('task', d.task) : '';
+  $('why').textContent = details && d.why ? tr('ask.why', d.why) : '';
+  $('say').textContent = details && d.say ? `“${d.say}”` : '';
+  $('others').replaceChildren(
+    ...(d.others || []).map((o) => {
+      const item = document.createElement('li');
+      item.className = o.mood; // colours its dot
+      const what = document.createElement('span');
+      what.textContent = `${o.project || tr('otherConsole')}: ${lineFor(o, details)}`;
+      item.append(what, document.createElement('span'));
+      return item;
+    }),
+  );
+}
+
 window.companion.onDisplay((d) => {
   const next = MOODS.includes(d.mood) ? d.mood : 'sleep';
   document.body.className = next;
   document.body.classList.toggle('can-go', Boolean(d.canGo));
   document.body.classList.toggle('can-see', Boolean(d.canSee));
-  $('bubble').dataset.hint = d.canGo ? tr('hint.go') : d.canSee ? tr('hint.see', d.preview) : '';
   // Redraw only when the pose changes, so a new task line does not restart the loops.
   if ($('char').dataset.pose !== next) {
     drawRig($('char'), next);
@@ -196,19 +215,7 @@ window.companion.onDisplay((d) => {
   shown = { ...d, mood: next, others: d.others || [] };
   $('title').textContent = d.waiting > 1 ? tr('title.sessions', d.title, d.waiting) : d.title;
   paintLine();
-  $('task').textContent = d.task ? tr('task', d.task) : '';
-  $('why').textContent = d.why ? tr('ask.why', d.why) : '';
-  $('say').textContent = d.say ? `“${d.say}”` : '';
-  $('others').replaceChildren(
-    ...(d.others || []).map((o) => {
-      const item = document.createElement('li');
-      item.className = o.mood; // colours its dot
-      const what = document.createElement('span');
-      what.textContent = `${o.project || tr('otherConsole')}: ${lineFor(o, details)}`;
-      item.append(what, document.createElement('span'));
-      return item;
-    }),
-  );
+  paintDetails();
   paintTimes();
   // Sounds once per new request, not on every repaint.
   const ask = d.alert ? `${d.line}|${d.project}|${d.waiting}` : '';
@@ -293,7 +300,7 @@ const consoleRow = (c) => makeRow({
   className: c.mood,
   name: c.project || tr('console'),
   state: `${tr(`state.${c.mood}`)} · ${c.when}`,
-  details: [c.task && tr('task', c.task), c.mood === 'done' ? '' : c.line],
+  details: details ? [c.task && tr('task', c.task), c.mood === 'done' ? '' : c.line] : [],
   enabled: c.canGo,
   tip: tr(c.canGo ? 'row.go' : 'row.lost'),
   onClick: () => window.companion.goTo(c.id),
@@ -303,7 +310,7 @@ const helperRow = (h) => makeRow({
   className: `helper ${h.mood === 'asking' ? 'needs-you' : h.mood}`,
   name: h.type ? tr('sub.name', h.type) : tr('sub.nameAny'),
   state: `${tr(`state.${h.mood}`)} · ${h.when}`,
-  details: [h.mood === 'ended' ? '' : h.line],
+  details: details ? [h.mood === 'ended' ? '' : h.line] : [],
   enabled: false,
   tip: tr('row.helper'),
   onClick: () => {},
@@ -313,7 +320,7 @@ const newsRow = (n) => makeRow({
   className: `news-${n.type}${n.read ? '' : ' unread'}${n.type === 'ask' && !n.answered ? ' needs-you' : ''}`,
   name: `${n.read ? '' : '● '}${n.project || tr('console')}`,
   state: tr('row.ago', newsTitle(n), n.when),
-  details: [n.task && tr('task', n.task), n.type === 'preview' ? n.label : n.type === 'done' ? '' : n.line],
+  details: details ? [n.task && tr('task', n.task), n.type === 'preview' ? n.label : n.type === 'done' ? '' : n.line] : [],
   enabled: n.canGo,
   tip: tr(n.type === 'preview' ? 'row.see' : n.canGo ? 'row.go' : 'row.lost'),
   onClick: () => (n.type === 'preview' ? window.companion.openNews(n.id) : window.companion.goTo(n.session)),
@@ -339,7 +346,7 @@ function paintPanel() {
   const showNews = view === 'news';
   const rows = (showNews ? news : consoles).map((r) => ({ ...r, when: elapsed(showNews ? r.at : r.since), helpers: (r.helpers || []).map((h) => ({ ...h, when: elapsed(h.since) })) }));
   // Only repaints on a change, so a row is not replaced in the middle of a click.
-  const key = JSON.stringify([view, rows, consoles.length, unread()]);
+  const key = JSON.stringify([details, view, rows, consoles.length, unread()]);
   if (key === painted) return;
   painted = key;
   $('tab-consoles').textContent = tr('panel.consoles', consoles.length);
@@ -382,7 +389,13 @@ window.companion.onDetails((on) => {
   details = on;
   document.documentElement.classList.toggle('discreet', !on);
   // Off, what already shows is replaced by the generic line at once, not at the next event.
-  if (shown.mood) paintLine();
+  if (shown.mood) {
+    paintLine();
+    paintDetails();
+    paintTimes();
+  }
+  painted = '';
+  paintPanel();
 });
 
 function setInteractive(on) {

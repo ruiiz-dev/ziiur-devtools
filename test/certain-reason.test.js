@@ -102,20 +102,44 @@ test('two unfinished Bash calls (the console and a sub-agent): the notice gives 
   assert.equal(permission(s).why, '');
 });
 
-test("only the sub-agent's Bash is unfinished: the reason is its own, never the console's", () => {
+test('no tool_use_id on the notice: never a reason, even with one single open call of that tool', () => {
   const s = createStore();
-  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 1);
-  s.apply(ev('PostToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 2);
-  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', agent_id: 'sub1' }), 3);
-  assert.equal(permission(s).why, 'Borra la base de datos');
-  assert.equal(permission(s, { agent_id: 'other' }).why, '', 'a notice from another agent matches nothing');
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', agent_id: 'sub1', tool_use_id: 'b' }), 1);
+  assert.equal(permission(s).why, '');
+  assert.equal(permission(s, { agent_id: 'sub1' }).why, '', 'the agent alone does not prove it');
+  // An open call that carries no id cannot be matched either.
+  const t = createStore();
+  t.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 1);
+  assert.equal(permission(t, { tool_use_id: 'a' }).why, '');
 });
 
 test('a finished call is never offered as the reason', () => {
   const s = createStore();
-  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 1);
-  s.apply(ev('PostToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 2);
-  assert.equal(permission(s).why, '');
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 1);
+  s.apply(ev('PostToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 2);
+  assert.equal(permission(s, { tool_use_id: 'a' }).why, '');
+});
+
+test('two Bash in parallel: the one that ends does not take the other one\'s reason', () => {
+  const s = createStore();
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 1);
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', tool_use_id: 'b' }), 2);
+  s.apply(ev('PostToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', tool_use_id: 'b' }), 3);
+  assert.equal(permission(s, { tool_use_id: 'a' }).why, 'Corre las pruebas');
+  assert.equal(permission(s, { tool_use_id: 'b' }).why, '');
+});
+
+test('a notice that arrives before its own PreToolUse, with another Bash open, gets no reason', () => {
+  const s = createStore();
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 1);
+  assert.equal(permission(s, { tool_use_id: 'c' }).why, '');
+});
+
+test("the console's own prompt or stop forgets the open orders, so no reason is better than a wrong one", () => {
+  const s = createStore();
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', agent_id: 'sub1', tool_use_id: 'b' }), 1);
+  s.apply(ev('UserPromptSubmit', { task: 'otra cosa' }), 2);
+  assert.equal(permission(s, { tool_use_id: 'b' }).why, '');
 });
 
 test('with tool_use_id the right call is chosen, and a wrong id gives nothing', () => {
@@ -123,9 +147,15 @@ test('with tool_use_id the right call is chosen, and a wrong id gives nothing', 
   s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 1);
   s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', agent_id: 'sub1', tool_use_id: 'b' }), 2);
   assert.equal(permission(s).why, '');
-  s.apply(ev('PostToolUse', { tool_name: 'Bash', detail: 'Borra la base de datos', agent_id: 'sub1', tool_use_id: 'b' }), 3);
   assert.equal(permission(s, { tool_use_id: 'a' }).why, 'Corre las pruebas');
+  assert.equal(permission(s, { tool_use_id: 'b' }).why, 'Borra la base de datos');
   assert.equal(permission(s, { tool_use_id: 'zzz' }).why, '');
+});
+
+test('a permission event that carries its own description shows it (Codex)', () => {
+  const s = createStore();
+  const d = s.apply(ev('PermissionRequest', { tool_name: 'Bash', detail: 'Instala dependencias' }), 1);
+  assert.equal(d.why, 'Instala dependencias');
 });
 
 test('the hook sends tool_use_id, only as a plain id', () => {

@@ -27,8 +27,8 @@ test('the README says what it reads and shows, as long as it is on by default', 
 
 test('a permission notice says what the tool is for when the hook sent it', () => {
   const s = createStore();
-  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas' }), 1);
-  const asked = s.apply(ev('Notification', { notification_type: 'permission_prompt', message: 'Claude needs your permission to use Bash' }), 2);
+  s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', tool_use_id: 'a' }), 1);
+  const asked = s.apply(ev('Notification', { notification_type: 'permission_prompt', message: 'Claude needs your permission to use Bash', tool_use_id: 'a' }), 2);
   assert.equal(asked.mood, 'needs-you');
   assert.equal(asked.why, 'Corre las pruebas');
 });
