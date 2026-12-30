@@ -168,6 +168,7 @@ function buildPayload(input, agent) {
     preview: input.agent_id ? undefined : findPreview(input, full),
     session_id: input.session_id,
     agent_id: input.agent_id,
+    tool_use_id: String(input.tool_use_id || '').replace(/[^\w-]/g, '').slice(0, 80) || undefined,
     agent_type: clip(input.agent_type, 30),
     tool_name: toolName,
     agent: agent === 'codex' ? 'codex' : undefined,

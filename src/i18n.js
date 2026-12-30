@@ -23,6 +23,7 @@
     'do.helper': ['Ayudante: {0}', 'Helper: {0}'],
     'do.helperAny': ['Un ayudante está trabajando', 'A helper is working'],
     'do.web': ['Buscando en la web: {0}', 'Searching the web: {0}'],
+    'do.webAny': ['Buscando en la web', 'Searching the web'],
     'do.mcp': ['Consultando {0}', 'Checking {0}'],
     'do.tool': ['Usando {0}', 'Using {0}'],
     'do.any': ['Trabajando', 'Working'],

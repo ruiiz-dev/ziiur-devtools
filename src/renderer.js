@@ -1,5 +1,6 @@
 // Paints what the main process says: pose, bubble and chime. Drag to move, right click for options.
 const { tr, setLang } = window.ZiiurTexts;
+const { lineFor } = window.ZiiurShown;
 const $ = (id) => document.getElementById(id);
 const MOODS = ['sleep', 'thinking', 'working', 'needs-you', 'done'];
 
@@ -13,6 +14,8 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 let mood = 'sleep';
 let lastLine = '';
+let details = true; // «Show console details»: off, only the generic line is shown
+let wentLine = ""; // a notice about a click that did not open the console, until it expires
 let nag;
 let reaction;
 let clicks = [];
@@ -163,6 +166,13 @@ function chime() {
   } catch {}
 }
 
+// The bubble's line: a notice about a click that did not work, else what the work is, as much as the
+// owner allowed. The same notice also goes to the panel, because the panel hides the bubble.
+function paintLine() {
+  $('line').textContent = wentLine || lineFor(shown, details);
+  $('went').textContent = wentLine;
+}
+
 window.companion.onDisplay((d) => {
   const next = MOODS.includes(d.mood) ? d.mood : 'sleep';
   document.body.className = next;
@@ -185,7 +195,7 @@ window.companion.onDisplay((d) => {
   }
   shown = { ...d, mood: next, others: d.others || [] };
   $('title').textContent = d.waiting > 1 ? tr('title.sessions', d.title, d.waiting) : d.title;
-  $('line').textContent = d.line;
+  paintLine();
   $('task').textContent = d.task ? tr('task', d.task) : '';
   $('why').textContent = d.why ? tr('ask.why', d.why) : '';
   $('say').textContent = d.say ? `“${d.say}”` : '';
@@ -194,7 +204,7 @@ window.companion.onDisplay((d) => {
       const item = document.createElement('li');
       item.className = o.mood; // colours its dot
       const what = document.createElement('span');
-      what.textContent = `${o.project || tr('otherConsole')}: ${o.line}`;
+      what.textContent = `${o.project || tr('otherConsole')}: ${lineFor(o, details)}`;
       item.append(what, document.createElement('span'));
       return item;
     }),
@@ -368,7 +378,12 @@ $('open-panel').addEventListener('click', () => {
   else showPanel(true, (missed && !focusOn) || !consoles.length ? 'news' : 'consoles');
 });
 // On <html>, because the mood rewrites the body's class.
-window.companion.onDetails((on) => document.documentElement.classList.toggle('discreet', !on));
+window.companion.onDetails((on) => {
+  details = on;
+  document.documentElement.classList.toggle('discreet', !on);
+  // Off, what already shows is replaced by the generic line at once, not at the next event.
+  if (shown.mood) paintLine();
+});
 
 function setInteractive(on) {
   if (on === interactive) return;
@@ -439,11 +454,12 @@ window.companion.onWent((result) => {
   if (result === 'ok') return;
   react('shake');
   burst('?', 1);
-  const line = $('line');
   // Say what happened: a bare «?» does not tell a closed console from a window Windows kept behind.
-  line.textContent = result === 'window' ? tr('went.window') : result === 'flash' ? tr('went.flash') : tr('went.gone');
+  // It shows in the bubble and, with the panel open (which hides the bubble), in the panel itself.
+  wentLine = result === 'window' ? tr('went.window') : result === 'flash' ? tr('went.flash') : tr('went.gone');
+  paintLine();
   clearTimeout(wentTimer);
-  wentTimer = setTimeout(() => { line.textContent = shown.line || ''; }, 5000);
+  wentTimer = setTimeout(() => { wentLine = ''; paintLine(); }, 5000);
 });
 document.addEventListener('pointercancel', () => { drag = null; lean(0); window.companion.drop(); });
 document.addEventListener('contextmenu', (e) => {

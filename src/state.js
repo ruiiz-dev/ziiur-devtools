@@ -20,23 +20,25 @@ function toolLabel(tool) {
   return (tool.split('__')[1] || tr('aTool')).replace(/^claude_ai_/, '');
 }
 
-// Never includes command text or file contents.
-function describe(evt) {
+// Never includes command text or file contents. «generic» also leaves out every text that comes from the
+// conversation or from an order (a file name, a command's description, a search): it is what «Show
+// console details» off may still show.
+function describe(evt, generic = false) {
   const tool = String(evt.tool_name || '');
   if (EDIT_TOOLS.has(tool)) {
-    const p = String((evt.tool_input && (evt.tool_input.file_path || evt.tool_input.notebook_path)) || '');
+    const p = generic ? '' : String((evt.tool_input && (evt.tool_input.file_path || evt.tool_input.notebook_path)) || '');
     const name = p.split(/[\\/]/).pop();
     return name ? tr('do.edit', name) : tr('do.editAny');
   }
-  const detail = String(evt.detail || '');
+  const detail = generic ? '' : String(evt.detail || '');
   if (tool === 'Read') {
-    const name = String((evt.tool_input && evt.tool_input.file_path) || '').split(/[\\/]/).pop();
+    const name = generic ? '' : String((evt.tool_input && evt.tool_input.file_path) || '').split(/[\\/]/).pop();
     return name ? tr('do.read', name) : tr('do.readAny');
   }
   if (READ_TOOLS.has(tool)) return detail ? tr('do.search', detail) : tr('do.readAny');
   if (SHELL_TOOLS.has(tool)) return detail || tr('do.shell');
   if (tool === 'Agent') return detail ? tr('do.helper', detail) : tr('do.helperAny');
-  if (tool === 'WebSearch' && detail) return tr('do.web', detail);
+  if (tool === 'WebSearch') return detail ? tr('do.web', detail) : tr('do.webAny');
   if (tool.startsWith('mcp__')) return tr('do.mcp', toolLabel(tool));
   return tool ? tr('do.tool', tool) : tr('do.any');
 }
@@ -64,11 +66,11 @@ function toStep(evt) {
       if (evt.tool_name === 'AskUserQuestion') {
         return { mood: 'needs-you', line: tr('ask.question'), waitingFor: 'AskUserQuestion' };
       }
-      return { mood: 'working', line: describe(evt), act: actOf(String(evt.tool_name || '')) };
+      return { mood: 'working', line: describe(evt), generic: describe(evt, true), act: actOf(String(evt.tool_name || '')) };
     case 'PostToolUse':
-      return { mood: 'working', line: describe(evt), act: actOf(String(evt.tool_name || '')) };
+      return { mood: 'working', line: describe(evt), generic: describe(evt, true), act: actOf(String(evt.tool_name || '')) };
     case 'PostToolUseFailure':
-      return evt.is_interrupt ? null : { mood: 'working', line: tr('do.failed', describe(evt)), act: 'fail' };
+      return evt.is_interrupt ? null : { mood: 'working', line: tr('do.failed', describe(evt)), generic: tr('do.failed', describe(evt, true)), act: 'fail' };
     case 'Notification': {
       const message = String(evt.message || '');
       const asked = /permission to use (.+?)\.?$/i.exec(message);
@@ -101,7 +103,7 @@ function stillWaiting(session, evt) {
   return !(evt.hook_event_name !== 'PreToolUse' && evt.tool_name === session.waitingFor);
 }
 
-const ASLEEP = { mood: 'sleep', title: '', line: '', project: '', task: '', say: '', why: '', act: '', since: 0, others: [], alert: false, waiting: 0, preview: '' };
+const ASLEEP = { mood: 'sleep', title: '', line: '', generic: '', project: '', task: '', say: '', why: '', act: '', since: 0, others: [], alert: false, waiting: 0, preview: '' };
 
 function createStore() {
   const sessions = new Map();
@@ -112,9 +114,37 @@ function createStore() {
   // What happened, oldest first. Kept in memory only: it is gone when Ziiur closes.
   let news = [];
   let newsId = 0;
-  // The last tool each console used and the short description the hook sent with it, so a permission
-  // notice (which carries none) can say what the tool is for. Memory only.
-  const lastTool = new Map(); // session id -> { tool, detail }
+  // The tool calls that started and have not finished, per console, with the short description the hook
+  // sent, so a permission notice (which carries none) can say what the tool is for. Memory only.
+  const openCalls = new Map(); // session id -> [{ id, agent, tool, detail }]
+  const OPEN_MAX = 40;
+
+  function trackCall(id, evt) {
+    const name = evt.hook_event_name;
+    if (/^(UserPromptSubmit|Stop|Interrupt|SessionStart)$/.test(name) && !evt.agent_id) {
+      openCalls.delete(id);
+      return;
+    }
+    if (!/^(PreToolUse|PostToolUse|PostToolUseFailure)$/.test(name) || evt.tool_name === 'AskUserQuestion') return;
+    const list = openCalls.get(id) || [];
+    const call = { id: String(evt.tool_use_id || ''), agent: String(evt.agent_id || ''), tool: String(evt.tool_name || ''), detail: String(evt.detail || '') };
+    if (name === 'PreToolUse') list.push(call);
+    else {
+      // The one that finished: by its id when the hook sent it, else the oldest of that agent and tool.
+      const at = list.findIndex((c) => (call.id && c.id ? c.id === call.id : c.agent === call.agent && c.tool === call.tool));
+      if (at >= 0) list.splice(at, 1);
+    }
+    openCalls.set(id, list.slice(-OPEN_MAX));
+  }
+
+  // The reason shown with a permission notice only when it is certain to be for that request: an
+  // unfinished call of the same tool, of the same agent when the notice says which, and the only one.
+  function reasonFor(id, evt, tool) {
+    const found = (openCalls.get(id) || []).filter((c) => c.tool === tool
+      && (!evt.agent_id || c.agent === String(evt.agent_id))
+      && (!evt.tool_use_id || !c.id || c.id === String(evt.tool_use_id)));
+    return found.length === 1 ? found[0].detail : '';
+  }
   const failing = new Map(); // session id -> its entry for failures in this request
   // Sub-agents, only while the owner wants to see them. Memory only, never the request they got.
   const helpers = new Map(); // "session:agent" -> { session, type, line, pending, mood, since, at }
@@ -220,6 +250,8 @@ function createStore() {
       mood: s.mood,
       title: tr(`title.${s.mood}`),
       line: s.line,
+      // The same line without anything that came from the conversation or an order.
+      generic: s.generic ?? '',
       project: s.project,
       task: s.task,
       say: s.say,
@@ -231,7 +263,7 @@ function createStore() {
         .filter((o) => o !== s)
         .sort((a, b) => (b.mood === 'needs-you') - (a.mood === 'needs-you') || b.at - a.at)
         .slice(0, 3)
-        .map((o) => ({ mood: o.mood, project: o.project, line: o.line, since: o.since })),
+        .map((o) => ({ mood: o.mood, project: o.project, line: o.line, generic: o.generic ?? '', since: o.since })),
       alert: s.mood === 'needs-you',
       waiting: waiting.length,
       preview: seen && s.mood !== 'needs-you' ? seen.label : '',
@@ -317,6 +349,7 @@ function createStore() {
       dropHelpers(id);
       sessions.delete(id);
       consoles.delete(id);
+      openCalls.delete(id);
       return refresh();
     },
     apply(evt, now) {
@@ -331,16 +364,13 @@ function createStore() {
         failing.delete(id);
         sessions.delete(id);
         consoles.delete(id);
-        lastTool.delete(id);
+        openCalls.delete(id);
       } else {
-        if (!evt.agent_id && /^(PreToolUse|PostToolUse)$/.test(evt.hook_event_name)) {
-          lastTool.set(id, { tool: String(evt.tool_name || ''), detail: String(evt.detail || '') });
-        }
+        trackCall(id, evt);
         const step = toStep(evt);
         if (step?.mood === 'needs-you' && step.waitingFor && step.waitingFor !== 'AskUserQuestion') {
-          const last = lastTool.get(id);
           // Codex sends the description with the request; Claude's notice only has the tool's name.
-          step.why = String(evt.detail || (last && last.tool === step.waitingFor ? last.detail : ''));
+          step.why = String(evt.detail || reasonFor(id, evt, step.waitingFor));
         }
         if (!step || stillWaiting(sessions.get(id), evt)) return refresh();
         if (showHelpers) {
@@ -350,6 +380,7 @@ function createStore() {
             else for (const h of helpers.values()) if (h.session === id && h.mood === 'asking') h.mood = 'working';
           }
         }
+        step.generic ??= step.line; // lines that are already generic (a state, a tool's name)
         const moodBefore = consoles.get(id)?.mood;
         remember(id, evt, step, now);
         chronicle(id, evt, step, moodBefore, now);
