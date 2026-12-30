@@ -69,7 +69,7 @@ test('says what each console is doing and what Claude said', () => {
   s.apply(ev('PreToolUse', { tool_name: 'Bash', detail: 'Corre las pruebas', say: 'Voy a probarlo' }), 1);
   const d = s.apply(ev('PreToolUse', { session_id: 's2', project: 'nihil', tool_name: 'Read', tool_input: { file_path: 'a.ts' } }), 2);
   assert.equal(d.line, 'Leyendo a.ts');
-  assert.deepEqual(d.others, [{ mood: 'working', project: 'shop', line: 'Corre las pruebas', since: 0 }]);
+  assert.deepEqual(d.others, [{ mood: 'working', project: 'shop', line: 'Corre las pruebas', generic: 'Ejecutando un comando', since: 0 }]);
   const back = s.apply(ev('PostToolUse', { tool_name: 'Bash' }), 3);
   assert.equal(back.task, 'Arregla el login');
   assert.equal(back.say, 'Voy a probarlo');
