@@ -144,8 +144,9 @@ function createStore() {
   function reasonFor(id, evt, tool) {
     const wanted = String(evt.tool_use_id || '');
     if (!wanted) return '';
-    const found = (openCalls.get(id) || []).find((c) => c.id === wanted && c.tool === tool);
-    return found ? found.detail : '';
+    const same = (openCalls.get(id) || []).filter((c) => c.id === wanted && c.tool === tool);
+    // Two open calls with the same id: it is not certain which one asks, so there is no reason.
+    return same.length === 1 ? same[0].detail : '';
   }
   const failing = new Map(); // session id -> its entry for failures in this request
   // Sub-agents, only while the owner wants to see them. Memory only, never the request they got.

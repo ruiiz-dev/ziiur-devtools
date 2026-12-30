@@ -21,16 +21,21 @@ const SECRETS = [
 ];
 
 // One short readable line: no code blocks, no markdown, nothing that looks like a key.
-function clip(value, max) {
+// `names` keeps long plain names (a tool, a file) that the catch-all long-token rule would hide, but
+// still removes every other kind of secret and clips the length.
+function clip(value, max, names = false) {
   let text = String(value || '').slice(0, 4000)
     .replace(/```[\s\S]*?(```|$)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*`#>|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  for (const pattern of SECRETS) text = text.replace(pattern, '•••');
+  for (const pattern of names ? SECRETS.slice(0, -1) : SECRETS) text = text.replace(pattern, '•••');
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
+
+// An id or a name that Ziiur uses as a key: the same secret filter and a length limit.
+const ident = (value, max = 80) => clip(value, max, true).replace(/\s+/g, '_');
 
 // The last thing Claude wrote in this turn, read from the end of the console's local transcript.
 function lastSaid(file) {
@@ -140,14 +145,14 @@ function findPreview(input, said) {
 function buildPayload(input, agent) {
   const ti = input.tool_input || {};
   const toolInput = {};
-  if (ti.file_path) toolInput.file_path = path.basename(String(ti.file_path));
-  if (ti.notebook_path) toolInput.notebook_path = path.basename(String(ti.notebook_path));
+  if (ti.file_path) toolInput.file_path = clip(path.basename(String(ti.file_path)), 120, true);
+  if (ti.notebook_path) toolInput.notebook_path = clip(path.basename(String(ti.notebook_path)), 120, true);
   // Codex edits files with a patch. Only the first file's name leaves the patch.
   let toolName = input.tool_name;
   if (toolName === 'apply_patch') {
     toolName = 'Edit';
     const file = /^\*\*\* (?:Add|Update|Delete) File: (.+)$/m.exec(String(ti.command || ''));
-    if (file) toolInput.file_path = path.basename(file[1].trim());
+    if (file) toolInput.file_path = clip(path.basename(file[1].trim()), 120, true);
   }
   const event = input.hook_event_name;
   const prompt = event === 'UserPromptSubmit' ? String(input.prompt || '').trim() : '';
@@ -166,17 +171,17 @@ function buildPayload(input, agent) {
     detail: clip(ti.description || ti.pattern || ti.query, 80),
     say: clip(say, 170),
     preview: input.agent_id ? undefined : findPreview(input, full),
-    session_id: input.session_id,
-    agent_id: input.agent_id,
-    tool_use_id: String(input.tool_use_id || '').replace(/[^\w-]/g, '').slice(0, 80) || undefined,
+    session_id: input.session_id === undefined ? undefined : ident(input.session_id),
+    agent_id: input.agent_id === undefined ? undefined : ident(input.agent_id),
+    tool_use_id: ident(String(input.tool_use_id || '').replace(/[^\w-]/g, '')) || undefined,
     agent_type: clip(input.agent_type, 30),
-    tool_name: toolName,
+    tool_name: toolName === undefined ? undefined : ident(toolName),
     agent: agent === 'codex' ? 'codex' : undefined,
     pid: process.pid, // its parents lead to the console's window
     tool_input: toolInput,
-    notification_type: input.notification_type,
-    message: input.message,
-    project: input.cwd ? path.basename(String(input.cwd)) : '',
+    notification_type: input.notification_type === undefined ? undefined : ident(input.notification_type, 40),
+    message: input.message === undefined ? undefined : clip(input.message, 200, true),
+    project: input.cwd ? clip(path.basename(String(input.cwd)), 80, true) : '',
   };
 }
 

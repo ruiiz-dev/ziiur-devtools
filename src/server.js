@@ -13,6 +13,12 @@ function startServer({ store, onDisplay, locate = async () => false, port = 7777
       res.writeHead(403);
       return res.end();
     }
+    // Browsers always send Origin; this server is only for local programs, so any request with one
+    // is refused before any route answers, GET /state included.
+    if (req.headers.origin) {
+      res.writeHead(403);
+      return res.end();
+    }
     if (req.method === 'GET' && req.url === '/state') {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify(store.display()));
