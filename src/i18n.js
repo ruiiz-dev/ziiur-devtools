@@ -29,11 +29,15 @@
     'do.failed': ['Falló: {0}', 'Failed: {0}'],
     'do.prompt': ['Leyendo tu pedido', 'Reading your request'],
     'do.done': ['Ya puedes revisar', 'You can take a look'],
+    'went.gone': ['No pude abrirlo: la consola ya no está abierta o el archivo ya no existe.', 'I could not open it: the console is no longer open or the file no longer exists.'],
+    'went.window': ['Abrí la ventana, pero no pude elegir su pestaña.', 'I opened the window, but could not pick its tab.'],
+    'went.flash': ['Windows la dejó detrás: mírala en la barra de tareas.', 'Windows kept it behind: look for it in the taskbar.'],
     'aTool': ['una herramienta', 'a tool'],
 
     // what it needs
     'ask.question': ['Tengo una pregunta para ti', 'I have a question for you'],
     'ask.tool': ['Necesito tu permiso para usar {0}', 'I need your permission to use {0}'],
+    'ask.why': ['Para: {0}', 'For: {0}'],
     'ask.any': ['Necesito tu permiso', 'I need your permission'],
     'ask.answer': ['Necesito que respondas en Claude', 'I need your answer in Claude'],
     'sub.name': ['Sub-agente {0}', 'Sub-agent {0}'],

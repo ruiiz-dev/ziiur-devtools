@@ -101,7 +101,7 @@ function stillWaiting(session, evt) {
   return !(evt.hook_event_name !== 'PreToolUse' && evt.tool_name === session.waitingFor);
 }
 
-const ASLEEP = { mood: 'sleep', title: '', line: '', project: '', task: '', say: '', act: '', since: 0, others: [], alert: false, waiting: 0, preview: '' };
+const ASLEEP = { mood: 'sleep', title: '', line: '', project: '', task: '', say: '', why: '', act: '', since: 0, others: [], alert: false, waiting: 0, preview: '' };
 
 function createStore() {
   const sessions = new Map();
@@ -112,6 +112,9 @@ function createStore() {
   // What happened, oldest first. Kept in memory only: it is gone when Ziiur closes.
   let news = [];
   let newsId = 0;
+  // The last tool each console used and the short description the hook sent with it, so a permission
+  // notice (which carries none) can say what the tool is for. Memory only.
+  const lastTool = new Map(); // session id -> { tool, detail }
   const failing = new Map(); // session id -> its entry for failures in this request
   // Sub-agents, only while the owner wants to see them. Memory only, never the request they got.
   const helpers = new Map(); // "session:agent" -> { session, type, line, pending, mood, since, at }
@@ -220,6 +223,7 @@ function createStore() {
       project: s.project,
       task: s.task,
       say: s.say,
+      why: s.why || '',
       act: s.act || '',
       since: s.since,
       // The other consoles, those waiting for the owner first.
@@ -327,8 +331,17 @@ function createStore() {
         failing.delete(id);
         sessions.delete(id);
         consoles.delete(id);
+        lastTool.delete(id);
       } else {
+        if (!evt.agent_id && /^(PreToolUse|PostToolUse)$/.test(evt.hook_event_name)) {
+          lastTool.set(id, { tool: String(evt.tool_name || ''), detail: String(evt.detail || '') });
+        }
         const step = toStep(evt);
+        if (step?.mood === 'needs-you' && step.waitingFor && step.waitingFor !== 'AskUserQuestion') {
+          const last = lastTool.get(id);
+          // Codex sends the description with the request; Claude's notice only has the tool's name.
+          step.why = String(evt.detail || (last && last.tool === step.waitingFor ? last.detail : ''));
+        }
         if (!step || stillWaiting(sessions.get(id), evt)) return refresh();
         if (showHelpers) {
           if (step.mood === 'needs-you') attribute(id, evt, step, now);

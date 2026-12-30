@@ -10,11 +10,11 @@ body { display: flex; flex-direction: column; justify-content: flex-end; align-i
 #bubble span { font-size: 13px; }
 #bubble small { margin-top: 2px; font-size: 11px; color: var(--muted); }
 #bubble :empty { display: none !important; }
-#task { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#task, #why { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bubble #say { margin-top: 6px; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 #others { margin-top: 6px; padding: 5px 0 0; list-style: none; border-top: 1px solid #333a37; font-size: 11px; color: var(--muted); }
 #others li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.discreet #task, .discreet #bubble #say, .discreet #others { display: none; }
+.discreet #task, .discreet #why, .discreet #bubble #say, .discreet #others { display: none; }
 
 #ziiur { position: relative; cursor: grab; }
 #char { display: block; height: 180px; width: auto; animation: float 4s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px #f4f5f3); }

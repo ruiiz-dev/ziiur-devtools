@@ -187,6 +187,7 @@ window.companion.onDisplay((d) => {
   $('title').textContent = d.waiting > 1 ? tr('title.sessions', d.title, d.waiting) : d.title;
   $('line').textContent = d.line;
   $('task').textContent = d.task ? tr('task', d.task) : '';
+  $('why').textContent = d.why ? tr('ask.why', d.why) : '';
   $('say').textContent = d.say ? `“${d.say}”` : '';
   $('others').replaceChildren(
     ...(d.others || []).map((o) => {
@@ -433,10 +434,16 @@ $('bubble').addEventListener('click', () => {
   if (shown.canGo) goToConsole();
   else if (shown.canSee) openPreview();
 });
+let wentTimer;
 window.companion.onWent((result) => {
   if (result === 'ok') return;
   react('shake');
   burst('?', 1);
+  const line = $('line');
+  // Say what happened: a bare «?» does not tell a closed console from a window Windows kept behind.
+  line.textContent = result === 'window' ? tr('went.window') : result === 'flash' ? tr('went.flash') : tr('went.gone');
+  clearTimeout(wentTimer);
+  wentTimer = setTimeout(() => { line.textContent = shown.line || ''; }, 5000);
 });
 document.addEventListener('pointercancel', () => { drag = null; lean(0); window.companion.drop(); });
 document.addEventListener('contextmenu', (e) => {
