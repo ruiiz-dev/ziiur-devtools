@@ -19,8 +19,11 @@ const { createUpdates, pageOf } = require('./updates');
 
 const PORT = 7777;
 const SIZE = { width: 340, height: 480 };
+const ICON = path.join(__dirname, '..', 'assets', 'icon.ico');
 const startup = createStartup({ app, path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] });
 
+// The same id as the installer's shortcut (appId in package.json): Windows signs the notices with its name and icon.
+app.setAppUserModelId('app.ziiur.companion');
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
 
@@ -316,7 +319,7 @@ if (!app.requestSingleInstanceLock()) {
   let balloonVersion = ''; // what a click on the latest notice opens
   function balloon(title, content, version = '') {
     balloonVersion = version;
-    tray?.displayBalloon({ title, content, iconType: 'info', noSound: prefs.muted, respectQuietTime: true });
+    tray?.displayBalloon({ title, content, iconType: 'custom', icon: ICON, largeIcon: true, noSound: prefs.muted, respectQuietTime: true });
   }
   const openVersion = (version) => { const page = pageOf(version); if (page) shell.openExternal(page).catch(() => {}); };
 
@@ -487,7 +490,7 @@ if (!app.requestSingleInstanceLock()) {
     win.loadFile(path.join(__dirname, 'index.html'));
     win.once('ready-to-show', () => win.showInactive());
 
-    tray = new Tray(path.join(__dirname, '..', 'assets', 'icon.ico'));
+    tray = new Tray(ICON);
     tray.setToolTip('Ziiur DevTools');
     tray.setContextMenu(buildMenu());
     tray.on('balloon-click', () => openVersion(balloonVersion));

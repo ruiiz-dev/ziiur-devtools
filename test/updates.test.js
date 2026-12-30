@@ -67,3 +67,8 @@ test('turning it off while it asks shows nothing', async () => {
   assert.equal(await u.check(), null);
   assert.equal(u.found(), '');
 });
+
+test('notices carry the id of the installed app', () => {
+  const read = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  assert.ok(read('src/main.js').includes(`setAppUserModelId('${JSON.parse(read('package.json')).build.appId}')`));
+});
