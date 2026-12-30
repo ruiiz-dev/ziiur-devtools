@@ -13,9 +13,11 @@ function startServer({ store, onDisplay, locate = async () => false, port = 7777
       res.writeHead(403);
       return res.end();
     }
-    // Browsers always send Origin; this server is only for local programs, so any request with one
-    // is refused before any route answers, GET /state included.
-    if (req.headers.origin) {
+    // Browsers always send Origin on writes and Sec-Fetch-Site on everything; this server is only for
+    // local programs, so before any route answers (GET /state included) it refuses a request with an
+    // Origin, and one whose Sec-Fetch-Site is anything but «same-origin» or «none». «none» is what a
+    // browser sends when a person types the address by hand: that is the person, not a web page.
+    if (req.headers.origin || (req.headers['sec-fetch-site'] !== undefined && !['same-origin', 'none'].includes(String(req.headers['sec-fetch-site']).toLowerCase()))) {
       res.writeHead(403);
       return res.end();
     }
@@ -25,12 +27,6 @@ function startServer({ store, onDisplay, locate = async () => false, port = 7777
     }
     if (req.method !== 'POST' || req.url !== '/event') {
       res.writeHead(404);
-      return res.end();
-    }
-    // Only local tools may post: browsers always send Origin, and a plain-text "simple request"
-    // could otherwise skip the CORS preflight.
-    if (req.headers.origin) {
-      res.writeHead(403);
       return res.end();
     }
     if (!String(req.headers['content-type'] || '').startsWith('application/json')) {

@@ -163,7 +163,7 @@ function buildPayload(input, agent) {
     say = full;
   }
   return {
-    hook_event_name: input.hook_event_name,
+    hook_event_name: event === undefined ? undefined : ident(event, 40),
     // Only whether a failure was an interruption. The error text is never sent.
     is_interrupt: input.is_interrupt === true,
     // Messages that start with a tag are automatic notices, not the owner's request.
