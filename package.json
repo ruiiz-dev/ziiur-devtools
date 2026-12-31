@@ -1,6 +1,6 @@
 {
   "name": "ziiur-companion",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Ziiur sleeps while Claude Code is idle and tells the owner what it is doing and what it needs. Local only. Based on claude-code-companion (MIT).",
   "main": "src/main.js",
